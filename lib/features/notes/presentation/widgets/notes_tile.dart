@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notes_app_ku/core/database/app_database.dart';
-import 'package:notes_app_ku/features/notes/logic/notes_provider.dart';
+import 'package:notes_app_ku/features/notes/logic/notes_repository_provider.dart';
 import 'package:notes_app_ku/features/notes/presentation/pages/note_form_page.dart';
 
 class NotesTile extends ConsumerWidget {
   final List<NotesTableData> listNotes;
-  const new({super.key, required this.listNotes});
+  const NotesTile({super.key, required this.listNotes});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,20 +29,21 @@ class NotesTile extends ConsumerWidget {
                     return AlertDialog(
                       title: Text('Konfirmasi'),
                       actions: [
-                        IconButton(
+                        TextButton(
                           onPressed: () {
                             Navigator.pop(context);
                           },
-                          icon: Text('NO'),
+                          child: Text('NO'),
                         ),
-                        IconButton(
-                          onPressed: () {
-                            ref
+                        TextButton(
+                          onPressed: () async {
+                            await ref
                                 .read(notesRepositoryProvider)
                                 .deleteNote(id: listNotes[index].id);
+                            if (!context.mounted) return;
                             Navigator.pop(context);
                           },
-                          icon: Text('Yes'),
+                          child: Text('Yes'),
                         ),
                       ],
                     );

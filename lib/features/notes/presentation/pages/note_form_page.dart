@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notes_app_ku/core/database/app_database.dart';
-import 'package:notes_app_ku/features/notes/logic/notes_provider.dart';
+import 'package:notes_app_ku/features/notes/logic/notes_repository_provider.dart';
 
 class NoteFromPage extends ConsumerStatefulWidget {
   const NoteFromPage({super.key, this.oldNote});
