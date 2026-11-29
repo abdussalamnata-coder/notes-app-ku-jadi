@@ -9,8 +9,14 @@ class NotesController extends AsyncNotifier<void> {
   FutureOr<void> build() {}
 
   Future<void> addNote({required String title, required String content}) async {
-    await ref
-        .read(notesRepositoryProvider)
-        .addNote(title: title, content: content);
+    state = const AsyncLoading();
+    try {
+      await ref
+          .read(notesRepositoryProvider)
+          .addNote(title: title, content: content);
+      state = const AsyncData(null);
+    } catch (error, stactTrace) {
+      state = const AsyncError(error, stackTrace);
+    }
   }
 }
