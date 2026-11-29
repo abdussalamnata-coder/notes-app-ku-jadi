@@ -15,8 +15,34 @@ class NotesController extends AsyncNotifier<void> {
           .read(notesRepositoryProvider)
           .addNote(title: title, content: content);
       state = const AsyncData(null);
-    } catch (error, stactTrace) {
-      state = const AsyncError(error, stackTrace);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
+  }
+
+  Future<void> updateNote({
+    required int id,
+    required String title,
+    required String content,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      await ref
+          .read(notesRepositoryProvider)
+          .updateNote(id: id, title: title, content: content);
+      state = const AsyncData(null);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
+  }
+
+  Future<void> deleteNote({required int id}) async {
+    state = const AsyncLoading();
+    try {
+      await ref.read(notesRepositoryProvider).deleteNote(id: id);
+      state = const AsyncData(null);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
     }
   }
 }

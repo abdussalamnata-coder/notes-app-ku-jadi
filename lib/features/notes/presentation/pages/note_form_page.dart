@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notes_app_ku/core/database/app_database.dart';
-import 'package:notes_app_ku/features/notes/logic/notes_repository_provider.dart';
+import 'package:notes_app_ku/features/notes/logic/notes_provider.dart';
 
 class NoteFromPage extends ConsumerStatefulWidget {
   const NoteFromPage({super.key, this.oldNote});
@@ -33,22 +33,23 @@ class _NoteFromPageState extends ConsumerState<NoteFromPage> {
 
   @override
   Widget build(BuildContext context) {
+    final controllerState = ref.watch(notesControllerProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.oldNote == null ? 'Add Note' : 'Edit Note'),
         actions: [
           IconButton(
             onPressed: () async {
-              final repository = ref.read(notesRepositoryProvider);
+              final controller = ref.read(notesControllerProvider.notifier);
 
               final title = titleController.text.trim();
               final content = contentController.text;
 
               final String finalTitle = title.isEmpty ? 'newNote' : title;
               if (widget.oldNote == null) {
-                await repository.addNote(title: finalTitle, content: content);
+                await controller.addNote(title: finalTitle, content: content);
               } else {
-                await repository.updateNote(
+                await controller.updateNote(
                   id: widget.oldNote!.id,
                   title: finalTitle,
                   content: content,
@@ -57,7 +58,9 @@ class _NoteFromPageState extends ConsumerState<NoteFromPage> {
               if (!context.mounted) return;
               Navigator.pop(context);
             },
-            icon: Icon(Icons.check_circle_outline),
+            icon: controllerState.isLoading
+                ? CircularProgressIndicator()
+                : Icon(Icons.check_circle_outline),
             iconSize: 40,
             color: Colors.green,
           ),

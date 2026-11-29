@@ -9,6 +9,6 @@ final StreamProvider<List<NotesTableData>> notesStreamProvider =
       final repository = ref.watch(notesRepositoryProvider);
       return repository.watchAllNotes();
     });
-
-final AsyncNotifierProvider notesControllerProvider =
-    AsyncNotifierProvider<NotesController, void>(NotesController.new);
+final notesControllerProvider = AsyncNotifierProvider<NotesController, void>(
+  NotesController.new,
+);
