@@ -14,7 +14,8 @@ class NotesTile extends ConsumerWidget {
       itemCount: listNotes.length,
 
       itemBuilder: (context, index) {
-        int jumlahHuruf = listNotes[index].content.length;
+        final String longText = listNotes[index].content;
+
         return Container(
           margin: EdgeInsets.fromLTRB(24, 4, 24, 4),
           decoration: BoxDecoration(
@@ -38,9 +39,11 @@ class NotesTile extends ConsumerWidget {
                           title: Text('Konfirmasi'),
                           actions: [
                             TextButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
+                              onPressed: controllerState.isLoading
+                                  ? null
+                                  : () {
+                                      Navigator.pop(context);
+                                    },
                               child: Text('NO'),
                             ),
                             TextButton(
@@ -82,9 +85,9 @@ class NotesTile extends ConsumerWidget {
               );
             },
 
-            subtitle: jumlahHuruf > 15
-                ? Text('${listNotes[index].content.substring(0, 30)}.....')
-                : Text(listNotes[index].content),
+            subtitle: longText.length > 30
+                ? Text('${longText.substring(0, 30)}.....')
+                : Text(longText),
 
             title: Text(listNotes[index].title),
           ),
