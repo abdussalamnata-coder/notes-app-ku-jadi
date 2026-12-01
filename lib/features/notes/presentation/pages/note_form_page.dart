@@ -34,30 +34,53 @@ class _NoteFromPageState extends ConsumerState<NoteFromPage> {
   @override
   Widget build(BuildContext context) {
     final controllerState = ref.watch(notesControllerProvider);
+    ref.listen(notesControllerProvider, (previous, next) {
+      if (next.hasError) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Terjadi kesalahan saat memproses catatan'),
+          ),
+        );
+      } else if (previous?.isLoading == true &&
+          next.hasValue &&
+          !next.isLoading) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Catatan berhasil diproses')),
+        );
+      }
+    });
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.oldNote == null ? 'Add Note' : 'Edit Note'),
         actions: [
           IconButton(
-            onPressed: () async {
-              final controller = ref.read(notesControllerProvider.notifier);
+            onPressed: controllerState.isLoading
+                ? null
+                : () async {
+                    final controller = ref.read(
+                      notesControllerProvider.notifier,
+                    );
 
-              final title = titleController.text.trim();
-              final content = contentController.text;
+                    final title = titleController.text.trim();
+                    final content = contentController.text;
 
-              final String finalTitle = title.isEmpty ? 'newNote' : title;
-              if (widget.oldNote == null) {
-                await controller.addNote(title: finalTitle, content: content);
-              } else {
-                await controller.updateNote(
-                  id: widget.oldNote!.id,
-                  title: finalTitle,
-                  content: content,
-                );
-              }
-              if (!context.mounted) return;
-              Navigator.pop(context);
-            },
+                    final String finalTitle = title.isEmpty ? 'newNote' : title;
+                    if (widget.oldNote == null) {
+                      await controller.addNote(
+                        title: finalTitle,
+                        content: content,
+                      );
+                    } else {
+                      await controller.updateNote(
+                        id: widget.oldNote!.id,
+                        title: finalTitle,
+                        content: content,
+                      );
+                    }
+                    if (!context.mounted) return;
+                    if (ref.read(notesControllerProvider).hasError) return;
+                    Navigator.pop(context);
+                  },
             icon: controllerState.isLoading
                 ? CircularProgressIndicator()
                 : Icon(Icons.check_circle_outline),

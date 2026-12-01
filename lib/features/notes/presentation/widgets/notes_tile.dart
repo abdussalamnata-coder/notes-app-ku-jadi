@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notes_app_ku/core/database/app_database.dart';
-import 'package:notes_app_ku/features/notes/logic/notes_repository_provider.dart';
+import 'package:notes_app_ku/features/notes/logic/notes_provider.dart';
 import 'package:notes_app_ku/features/notes/presentation/pages/note_form_page.dart';
 
 class NotesTile extends ConsumerWidget {
@@ -12,7 +12,9 @@ class NotesTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView.builder(
       itemCount: listNotes.length,
+
       itemBuilder: (context, index) {
+        int jumlahHuruf = listNotes[index].content.length;
         return Container(
           margin: EdgeInsets.fromLTRB(24, 4, 24, 4),
           decoration: BoxDecoration(
@@ -25,27 +27,46 @@ class NotesTile extends ConsumerWidget {
               onPressed: () {
                 showDialog(
                   context: context,
+
                   builder: (context) {
-                    return AlertDialog(
-                      title: Text('Konfirmasi'),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          child: Text('NO'),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            await ref
-                                .read(notesRepositoryProvider)
-                                .deleteNote(id: listNotes[index].id);
-                            if (!context.mounted) return;
-                            Navigator.pop(context);
-                          },
-                          child: Text('Yes'),
-                        ),
-                      ],
+                    return Consumer(
+                      builder: (context, ref, child) {
+                        final controllerState = ref.watch(
+                          notesControllerProvider,
+                        );
+                        return AlertDialog(
+                          title: Text('Konfirmasi'),
+                          actions: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              child: Text('NO'),
+                            ),
+                            TextButton(
+                              onPressed: controllerState.isLoading
+                                  ? null
+                                  : () async {
+                                      await ref
+                                          .read(
+                                            notesControllerProvider.notifier,
+                                          )
+                                          .deleteNote(id: listNotes[index].id);
+                                      if (!context.mounted) return;
+                                      if (ref
+                                          .read(notesControllerProvider)
+                                          .hasError) {
+                                        return;
+                                      }
+                                      Navigator.pop(context);
+                                    },
+                              child: controllerState.isLoading
+                                  ? const CircularProgressIndicator()
+                                  : Text('Yes'),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 );
@@ -60,7 +81,11 @@ class NotesTile extends ConsumerWidget {
                 ),
               );
             },
-            subtitle: Text(listNotes[index].content),
+
+            subtitle: jumlahHuruf > 15
+                ? Text('${listNotes[index].content.substring(0, 30)}.....')
+                : Text(listNotes[index].content),
+
             title: Text(listNotes[index].title),
           ),
         );
