@@ -11,7 +11,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'catatan_kita'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -19,9 +19,16 @@ class AppDatabase extends _$AppDatabase {
       onCreate: (m) async {
         await m.createAll();
       },
+      beforeOpen: (details) async {
+        await customStatement('PRAGMA foreign_keys = ON');
+      },
       onUpgrade: (m, from, to) async {
         if (from < 2) {
           await m.createTable(categoriesTable);
+        }
+
+        if (from < 3) {
+          await m.addColumn(notesTable, notesTable.categoryId);
         }
       },
     );
