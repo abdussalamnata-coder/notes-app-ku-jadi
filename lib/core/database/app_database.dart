@@ -10,14 +10,26 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'catatan_kita'));
 
+  Future<void> _seedCategories() async {
+    await into(categoriesTable)
+        .insert(CategoriesTableCompanion.insert(name: 'Programming'));
+
+    await into(categoriesTable)
+        .insert(CategoriesTableCompanion.insert(name: 'Personal'));
+
+    await into(categoriesTable)
+        .insert(CategoriesTableCompanion.insert(name: 'English'));
+  }
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
       onCreate: (m) async {
         await m.createAll();
+        await _seedCategories();
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
@@ -29,6 +41,9 @@ class AppDatabase extends _$AppDatabase {
 
         if (from < 3) {
           await m.addColumn(notesTable, notesTable.categoryId);
+        }
+        if (from < 4) {
+          await _seedCategories();
         }
       },
     );
