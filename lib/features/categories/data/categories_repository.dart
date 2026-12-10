@@ -9,4 +9,8 @@ class CategoriesRepository {
         .into(_database.categoriesTable)
         .insert(CategoriesTableCompanion.insert(name: name));
   }
+
+  Future<List<CategoriesTableData>> getAllCategories() {
+    return _database.select(_database.categoriesTable).get();
+  }
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:notes_app_ku/core/database/app_database.dart';
 import 'package:notes_app_ku/features/notes/logic/notes_provider.dart';
+import 'package:notes_app_ku/features/notes/presentation/widgets/category_dropdwon.dart';
 
 class NoteFromPage extends ConsumerStatefulWidget {
   const NoteFromPage({super.key, this.oldNote});
@@ -14,11 +15,12 @@ class NoteFromPage extends ConsumerStatefulWidget {
 class _NoteFromPageState extends ConsumerState<NoteFromPage> {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController contentController = TextEditingController();
-
+  int? selectedCategory;
   @override
   void initState() {
     super.initState();
     if (widget.oldNote != null) {
+      selectedCategory = widget.oldNote?.categoryId;
       titleController.text = widget.oldNote!.title.toString().trim();
       contentController.text = widget.oldNote!.content.toString();
     }
@@ -67,16 +69,19 @@ class _NoteFromPageState extends ConsumerState<NoteFromPage> {
                     final String finalTitle = title.isEmpty ? 'newNote' : title;
                     if (widget.oldNote == null) {
                       await controller.addNote(
+                        categoryId: selectedCategory,
                         title: finalTitle,
                         content: content,
                       );
                     } else {
                       await controller.updateNote(
+                        categoryId: selectedCategory,
                         id: widget.oldNote!.id,
                         title: finalTitle,
                         content: content,
                       );
                     }
+
                     if (!context.mounted) return;
                     if (ref.read(notesControllerProvider).hasError) return;
                     Navigator.pop(context);
@@ -100,7 +105,14 @@ class _NoteFromPageState extends ConsumerState<NoteFromPage> {
                   decoration: InputDecoration(hintText: 'Write your title...'),
                 ),
               ),
-
+              CategoryDropdwon(
+                selectedCategory: selectedCategory,
+                onChanged: (categoryId) {
+                  setState(() {
+                    selectedCategory = categoryId;
+                  });
+                },
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 0, 12),
                 child: TextField(

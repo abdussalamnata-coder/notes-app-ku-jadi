@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:notes_app_ku/core/database/app_database.dart';
+import 'package:notes_app_ku/features/notes/data/models/note_with_category.dart';
 import 'package:notes_app_ku/features/notes/logic/notes_provider.dart';
 import 'package:notes_app_ku/features/notes/presentation/pages/note_form_page.dart';
 
 class NotesTile extends ConsumerWidget {
-  final List<NotesTableData> listNotes;
+  final List<NoteWithCategory> listNotes;
   const NotesTile({super.key, required this.listNotes});
 
   @override
@@ -14,7 +14,13 @@ class NotesTile extends ConsumerWidget {
       itemCount: listNotes.length,
 
       itemBuilder: (context, index) {
-        final String longText = listNotes[index].content;
+        final noteItem = listNotes[index];
+
+        final note = noteItem.note;
+        final category = noteItem.category;
+
+        // final int? indexCategory = note.categoryId;
+        final String longText = note.content;
 
         return Container(
           margin: EdgeInsets.fromLTRB(24, 4, 24, 4),
@@ -54,7 +60,7 @@ class NotesTile extends ConsumerWidget {
                                           .read(
                                             notesControllerProvider.notifier,
                                           )
-                                          .deleteNote(id: listNotes[index].id);
+                                          .deleteNote(id: note.id);
                                       if (!context.mounted) return;
                                       if (ref
                                           .read(notesControllerProvider)
@@ -80,16 +86,25 @@ class NotesTile extends ConsumerWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => NoteFromPage(oldNote: listNotes[index]),
+                  builder: (context) => NoteFromPage(oldNote: note),
                 ),
               );
             },
 
-            subtitle: longText.length > 30
-                ? Text('${longText.substring(0, 30)}.....')
-                : Text(longText),
+            subtitle: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  longText.length > 20
+                      ? '${longText.substring(0, 20)}...'
+                      : longText,
+                ),
+                SizedBox(width: 5),
+                Text(category?.name ?? 'No Category'),
+              ],
+            ),
 
-            title: Text(listNotes[index].title),
+            title: Text(note.title),
           ),
         );
       },

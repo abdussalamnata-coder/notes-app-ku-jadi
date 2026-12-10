@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:notes_app_ku/core/database/app_database.dart';
+import 'package:notes_app_ku/features/notes/data/models/note_with_category.dart';
 
 class NotesRepository {
   final AppDatabase _database;
@@ -9,21 +10,53 @@ class NotesRepository {
     return _database.select(_database.notesTable).watch();
   }
 
-  Future<int> addNote({required String title, required String content}) {
+  Future<int> addNote({
+    required String title,
+    required String content,
+    required int? categoryId,
+  }) {
     return _database
         .into(_database.notesTable)
-        .insert(NotesTableCompanion.insert(title: title, content: content));
+        .insert(
+          NotesTableCompanion.insert(
+            title: title,
+            content: content,
+            categoryId: Value(categoryId),
+          ),
+        );
+  }
+
+  Stream<List<NoteWithCategory>> watchNotesWithCategories() {
+    final query = _database.select(_database.notesTable).join([
+      leftOuterJoin(
+        _database.categoriesTable,
+        _database.categoriesTable.id.equalsExp(_database.notesTable.categoryId),
+      ),
+    ]);
+
+    return query.watch().map((rows) {
+      return rows.map((row) {
+        final note = row.readTable(_database.notesTable);
+        final category = row.readTableOrNull(_database.categoriesTable);
+        return NoteWithCategory(note: note, category: category);
+      }).toList();
+    });
   }
 
   Future<int> updateNote({
     required int id,
     required String title,
     required String content,
+    required int? categoryId,
   }) {
     return (_database.update(
       _database.notesTable,
     )..where((tbl) => tbl.id.equals(id))).write(
-      NotesTableCompanion(title: Value(title), content: Value(content)),
+      NotesTableCompanion(
+        categoryId: Value(categoryId),
+        title: Value(title),
+        content: Value(content),
+      ),
     );
   }
 

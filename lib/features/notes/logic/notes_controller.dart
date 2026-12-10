@@ -8,12 +8,16 @@ class NotesController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}
 
-  Future<void> addNote({required String title, required String content}) async {
+  Future<void> addNote({
+    required String title,
+    required String content,
+    required int? categoryId,
+  }) async {
     state = const AsyncLoading();
     try {
       await ref
           .read(notesRepositoryProvider)
-          .addNote(title: title, content: content);
+          .addNote(categoryId: categoryId, title: title, content: content);
       state = const AsyncData(null);
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
@@ -24,12 +28,18 @@ class NotesController extends AsyncNotifier<void> {
     required int id,
     required String title,
     required String content,
+    required int? categoryId,
   }) async {
     state = const AsyncLoading();
     try {
       await ref
           .read(notesRepositoryProvider)
-          .updateNote(id: id, title: title, content: content);
+          .updateNote(
+            categoryId: categoryId,
+            id: id,
+            title: title,
+            content: content,
+          );
       state = const AsyncData(null);
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
