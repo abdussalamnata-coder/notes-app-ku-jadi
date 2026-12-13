@@ -9,6 +9,7 @@ final StreamProvider<List<NoteWithCategory>> notesStreamProvider =
       final repository = ref.watch(notesRepositoryProvider);
       return repository.watchNotesWithCategories();
     });
+
 final notesControllerProvider = AsyncNotifierProvider<NotesController, void>(
   NotesController.new,
 );

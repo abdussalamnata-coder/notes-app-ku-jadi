@@ -8,4 +8,7 @@ class NotesTable extends Table {
   TextColumn get content => text()();
   IntColumn get categoryId =>
       integer().nullable().references(CategoriesTable, #id)();
+
+  DateTimeColumn get createdAt => dateTime().nullable()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
 }

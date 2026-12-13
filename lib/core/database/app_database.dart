@@ -22,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -44,6 +44,10 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from < 4) {
           await _seedCategories();
+        }
+        if (from < 5) {
+          await m.addColumn(notesTable, notesTable.createdAt);
+          await m.addColumn(notesTable, notesTable.updatedAt);
         }
       },
     );
