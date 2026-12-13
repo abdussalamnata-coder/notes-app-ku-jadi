@@ -15,6 +15,7 @@ class NotesRepository {
     required String content,
     required int? categoryId,
   }) {
+    final now = DateTime.now();
     return _database
         .into(_database.notesTable)
         .insert(
@@ -22,6 +23,8 @@ class NotesRepository {
             title: title,
             content: content,
             categoryId: Value(categoryId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
   }
@@ -49,6 +52,7 @@ class NotesRepository {
     required String content,
     required int? categoryId,
   }) {
+    final now = DateTime.now();
     return (_database.update(
       _database.notesTable,
     )..where((tbl) => tbl.id.equals(id))).write(
@@ -56,6 +60,7 @@ class NotesRepository {
         categoryId: Value(categoryId),
         title: Value(title),
         content: Value(content),
+        updatedAt: Value(now),
       ),
     );
   }

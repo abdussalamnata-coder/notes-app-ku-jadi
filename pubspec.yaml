@@ -40,6 +40,8 @@ dependencies:
   path_provider: ^2.1.6
   flutter_riverpod: ^3.5.0
   riverpod_annotation: ^4.0.8
+  intl: ^0.20.3
+  flutter_slidable: ^5.2.0
 
 dev_dependencies:
   flutter_test:
